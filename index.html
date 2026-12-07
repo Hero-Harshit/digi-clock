@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- My Web Dev Project: Dynamic Living Digital Clock! -->
+  <title>Digiclock</title>
+  <meta name="title" content="Digiclock">
+  <meta name="description" content="A cinematic digital clock web application that seamlessly evolves its visual atmosphere, lighting, sun & moon position across the time of day.">
+  <meta name="keywords" content="digital clock, digiclock, javascript clock, student project, aesthetic web design">
+  <meta name="author" content="Student Project">
+  <meta name="theme-color" content="#101c36">
+
+  <!-- Social media preview cards (Open Graph tags) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Digiclock">
+  <meta property="og:description" content="A cinematic digital clock web application that dynamically transforms its sky, lighting, and environment across dawn, morning, afternoon, sunset, and night.">
+
+  <!-- Mini clock favicon in browser tab using SVG inline data URI -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%231b263b'/><circle cx='50' cy='50' r='38' fill='none' stroke='%23fca068' stroke-width='6'/><line x1='50' y1='50' x2='50' y2='25' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/><line x1='50' y1='50' x2='70' y2='50' stroke='%23fca068' stroke-width='6' stroke-linecap='round'/></svg>" type="image/svg+xml">
+
+  <!-- Google Fonts: Outfit for clean text & JetBrains Mono for fixed-width clock numbers so they don't jitter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Linking my CSS stylesheets in order -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-theme="dawn">
+
+  <!-- ==========================================================================
+       BACKGROUND ENVIRONMENT (Sky, Stars, Sun/Moon, Clouds, Birds, Mountains)
+       Note: aria-hidden="true" tells screen readers to skip this purely visual stuff
+       ========================================================================== -->
+  <div class="environment-container" aria-hidden="true">
+    <div class="noise-overlay"></div>
+    <div class="horizon-glow-layer"></div>
+    
+    <!-- Stars (generated with JS in environment.js) + CSS shooting star -->
+    <div class="stars-layer" id="starsLayer"></div>
+    <div class="shooting-star"></div>
+
+    <!-- Celestial Sun & Moon -->
+    <div class="celestial-layer">
+      <div class="sun-element" id="sunElement">
+        <div class="sun-flare"></div>
+      </div>
+      <div class="moon-element" id="moonElement"></div>
+    </div>
+
+    <!-- Moving Clouds: Created 3 tiers with inline SVG paths to give a parallax depth feeling -->
+    <div class="clouds-layer">
+      <!-- Tier 1 (Slow distant clouds) -->
+      <svg class="cloud-cluster tier-1" viewBox="0 0 100 32">
+        <path d="M10 28 A 12 12 0 0 1 30 20 A 18 18 0 0 1 65 14 A 14 14 0 0 1 90 28 Z" />
+      </svg>
+      <!-- Tier 2 (Mid clouds) -->
+      <svg class="cloud-cluster tier-2" viewBox="0 0 100 32">
+        <path d="M12 28 A 10 10 0 0 1 28 22 A 16 16 0 0 1 60 16 A 12 12 0 0 1 88 28 Z" />
+      </svg>
+      <!-- Tier 3 (Fast near clouds) -->
+      <svg class="cloud-cluster tier-3" viewBox="0 0 100 32">
+        <path d="M8 28 A 14 14 0 0 1 32 18 A 20 20 0 0 1 70 12 A 16 16 0 0 1 94 28 Z" />
+      </svg>
+    </div>
+
+    <!-- Animated Flying Birds (flapping wings made with CSS bezier transforms) -->
+    <div class="birds-layer">
+      <div class="bird-track flock-1">
+        <svg class="bird-svg" viewBox="0 0 30 18">
+          <path d="M0 8 Q 8 0, 15 8 Q 22 0, 30 8 Q 20 14, 15 8 Q 10 14, 0 8 Z" />
+        </svg>
+      </div>
+      <div class="bird-track flock-2">
+        <svg class="bird-svg" viewBox="0 0 30 18">
+          <path d="M0 8 Q 8 0, 15 8 Q 22 0, 30 8 Q 20 14, 15 8 Q 10 14, 0 8 Z" />
+        </svg>
+      </div>
+      <div class="bird-track flock-3">
+        <svg class="bird-svg" viewBox="0 0 30 18">
+          <path d="M0 8 Q 8 0, 15 8 Q 22 0, 30 8 Q 20 14, 15 8 Q 10 14, 0 8 Z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Morning / Sunset fog effect -->
+    <div class="mist-layer"></div>
+
+    <!-- Vector Mountains Landscape (SVG layered with far, mid, and near ranges) -->
+    <div class="landscape-layer">
+      <svg class="landscape-svg" viewBox="0 0 1440 280" preserveAspectRatio="none">
+        <!-- Far Range -->
+        <path class="mountain-far" d="M0,280 L0,140 Q180,60 380,130 Q600,200 820,110 Q1050,40 1240,120 Q1380,180 1440,160 L1440,280 Z" />
+        <!-- Mid Hills -->
+        <path class="mountain-mid" d="M0,280 L0,180 Q220,110 460,170 Q700,230 960,150 Q1200,80 1440,190 L1440,280 Z" />
+        <!-- Near Foothills -->
+        <path class="mountain-near" d="M0,280 L0,230 Q280,170 580,210 Q920,250 1200,190 Q1340,170 1440,220 L1440,280 Z" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MAIN APP UI (Foreground Glassmorphic Card and Time Elements)
+       ========================================================================== -->
+  <main class="app-container">
+    
+    <!-- Top Header: Shows current time period tag and settings icon button -->
+    <header class="top-bar">
+      <div class="brand-pill" id="brandIndicator" title="Current Living State">
+        <span class="pulse-dot"></span>
+        <span class="period-name" id="brandPeriod">Dawn</span>
+      </div>
+
+      <div class="controls-group">
+        <!-- Button to open our settings / time simulation popup -->
+        <button id="openSettingsBtn" class="glass-btn icon-btn" type="button" aria-label="Open settings and preview time" title="Settings & Simulation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Clock Stage: Greeting, Time Digits, and Date -->
+    <section class="clock-main-stage" aria-label="Digital Clock">
+      <!-- Greeting badge that changes based on time (e.g. Good Morning, Golden Sunset) -->
+      <div class="greeting-badge" id="greetingBadge">
+        <span class="greeting-icon" id="greetingIcon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+        </span>
+        <span id="greetingText">Good Morning</span>
+      </div>
+
+      <!-- Main Time Digits: Hours, Minutes, Seconds (in wrapper so it can be toggled), and AM/PM tag -->
+      <h1 class="time-display" id="timeDisplay" aria-live="off">
+        <span class="time-digit" id="clockHours">00</span>
+        <span class="time-colon">:</span>
+        <span class="time-digit" id="clockMinutes">00</span>
+        <span class="seconds-wrapper" id="secondsWrapper">
+          <span class="time-colon">:</span>
+          <span class="time-digit" id="clockSeconds">00</span>
+        </span>
+        <span class="time-ampm" id="clockAmpm"></span>
+      </h1>
+
+      <!-- Full dynamic date (Day of week, Month Day, Year) -->
+      <p class="date-display" id="dateDisplay">
+        <strong>Wednesday</strong>, August 19, 2026
+      </p>
+    </section>
+
+    <!-- Footer Bar: Shows user's detected local timezone -->
+    <footer class="bottom-bar">
+      <div class="timezone-info" id="timezoneWrapper">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span id="timezoneInfo">Local Time</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==========================================================================
+       SETTINGS MODAL (Allows testing different themes & clock preferences)
+       ========================================================================== -->
+  <div class="settings-backdrop" id="settingsModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="settings-panel">
+      <!-- Modal Header -->
+      <div class="settings-header">
+        <h3>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Clock Settings &amp; Preview
+        </h3>
+        <button class="close-btn" id="closeSettingsBtn" type="button" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Section 1: Atmosphere Demo Buttons (Useful for testing colors without waiting all day!) -->
+      <div class="settings-section">
+        <div class="section-label">Atmosphere Simulation</div>
+        <div class="preview-grid">
+          <button class="preview-btn active" data-preview="auto" type="button">
+            <span class="preview-icon">✨</span>
+            <span>AUTO (Live)</span>
+          </button>
+          <button class="preview-btn" data-preview="dawn" type="button">
+            <span class="preview-icon">🌅</span>
+            <span>Dawn</span>
+          </button>
+          <button class="preview-btn" data-preview="morning" type="button">
+            <span class="preview-icon">☀️</span>
+            <span>Morning</span>
+          </button>
+          <button class="preview-btn" data-preview="afternoon" type="button">
+            <span class="preview-icon">🌤️</span>
+            <span>Afternoon</span>
+          </button>
+          <button class="preview-btn" data-preview="sunset" type="button">
+            <span class="preview-icon">🌇</span>
+            <span>Sunset</span>
+          </button>
+          <button class="preview-btn" data-preview="night" type="button">
+            <span class="preview-icon">🌙</span>
+            <span>Night</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section 2: User preferences switches (Saved in localStorage) -->
+      <div class="settings-section">
+        <div class="section-label">Display Preferences</div>
+        
+        <!-- Toggle 24-hour vs 12-hour -->
+        <div class="settings-row">
+          <div class="row-info">
+            <h4>24-Hour Format</h4>
+            <p>Switch between 12H (AM/PM) and military 24H time</p>
+          </div>
+          <label class="switch" aria-label="Toggle 24-hour format">
+            <input type="checkbox" id="modalToggle24H" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- Toggle seconds on/off -->
+        <div class="settings-row">
+          <div class="row-info">
+            <h4>Show Seconds</h4>
+            <p>Display real-time ticking seconds indicator</p>
+          </div>
+          <label class="switch" aria-label="Toggle seconds display">
+            <input type="checkbox" id="modalToggleSeconds" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- Toggle animation speed for low power / reduced motion -->
+        <div class="settings-row">
+          <div class="row-info">
+            <h4>Reduce Animations</h4>
+            <p>Calm ambient movements for battery &amp; accessibility</p>
+          </div>
+          <label class="switch" aria-label="Toggle reduced motion">
+            <input type="checkbox" id="modalToggleReducedMotion">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript files: loaded in order so dependencies are available -->
+  <script src="js/utils.js"></script>
+  <script src="js/environment.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/clock.js"></script>
+  
+  <script>
+    // Initializing the whole clock once the HTML DOM is fully ready
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // 1. Setup sky background manager
+        const envManager = new EnvironmentManager();
+        // 2. Setup user settings and localStorage
+        const settingsManager = new SettingsManager(envManager);
+        // 3. Start the main clock ticking loop!
+        window.clockApp = new ClockEngine(envManager, settingsManager);
+      } catch (err) {
+        console.error('Oops, error starting clock:', err);
+      }
+    });
+  </script>
+</body>
+</html>

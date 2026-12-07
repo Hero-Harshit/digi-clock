@@ -1,0 +1,160 @@
+/* ==========================================================================
+   KEYFRAME ANIMATIONS
+   GPU-accelerated, performant animations for atmospheric elements
+   ========================================================================== */
+
+/* Horizon ambient pulse */
+@keyframes ambientPulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
+/* Celestial body gentle hover glow */
+@keyframes celestialGlow {
+  0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.4)); }
+  50% { filter: drop-shadow(0 0 35px rgba(255, 255, 255, 0.7)); }
+}
+
+/* Cloud drifting layers (different speeds for parallax depth) */
+@keyframes driftSlow {
+  0% { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(100vw, 0, 0); }
+}
+
+@keyframes driftMedium {
+  0% { transform: translate3d(-120%, 0, 0); }
+  100% { transform: translate3d(100vw, 0, 0); }
+}
+
+@keyframes driftFast {
+  0% { transform: translate3d(-140%, 0, 0); }
+  100% { transform: translate3d(100vw, 0, 0); }
+}
+
+/* Bird flight animation (crossing the sky + subtle wing flap) */
+@keyframes birdFlight1 {
+  0% {
+    transform: translate3d(-10vw, 15vh, 0) scale(0.65);
+    opacity: 0;
+  }
+  5% { opacity: 0.85; }
+  90% { opacity: 0.85; }
+  100% {
+    transform: translate3d(115vw, -5vh, 0) scale(0.65);
+    opacity: 0;
+  }
+}
+
+@keyframes birdFlight2 {
+  0% {
+    transform: translate3d(-15vw, 25vh, 0) scale(0.5);
+    opacity: 0;
+  }
+  5% { opacity: 0.75; }
+  90% { opacity: 0.75; }
+  100% {
+    transform: translate3d(115vw, 10vh, 0) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes birdFlight3 {
+  0% {
+    transform: translate3d(-20vw, 32vh, 0) scale(0.4);
+    opacity: 0;
+  }
+  5% { opacity: 0.65; }
+  90% { opacity: 0.65; }
+  100% {
+    transform: translate3d(115vw, 18vh, 0) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes wingFlap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.4); }
+}
+
+/* Star twinkling */
+@keyframes starTwinkle {
+  0%, 100% { opacity: var(--star-base-opacity, 0.3); transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Shooting star / meteor */
+@keyframes shootingStar {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-35deg) scaleX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+    transform: translate3d(-50px, 30px, 0) rotate(-35deg) scaleX(1);
+  }
+  40% {
+    opacity: 1;
+    transform: translate3d(-250px, 150px, 0) rotate(-35deg) scaleX(1.5);
+  }
+  60% {
+    opacity: 0;
+    transform: translate3d(-400px, 240px, 0) rotate(-35deg) scaleX(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-400px, 240px, 0) rotate(-35deg) scaleX(0);
+  }
+}
+
+/* Mist floating motion */
+@keyframes mistFloat {
+  0% { transform: translate3d(-10%, 0, 0); }
+  50% { transform: translate3d(10%, -8px, 0); }
+  100% { transform: translate3d(-10%, 0, 0); }
+}
+
+/* Clock colon blink */
+@keyframes colonPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Greeting subtle reveal animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduced motion accessibility (system pref) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.1s !important;
+  }
+  .bird-track, .cloud-cluster, .shooting-star, .mist-layer {
+    animation: none !important;
+  }
+}
+
+/* Reduced motion accessibility (user toggled via settings modal) */
+body.reduced-motion *, 
+body.reduced-motion *::before, 
+body.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.1s !important;
+}
+
+body.reduced-motion .bird-track, 
+body.reduced-motion .cloud-cluster, 
+body.reduced-motion .shooting-star, 
+body.reduced-motion .mist-layer {
+  animation: none !important;
+}

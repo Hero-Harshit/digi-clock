@@ -1,0 +1,811 @@
+/* ==========================================================================
+   MAIN APPLICATION STYLES
+   Living Digital Clock - Cinematic Layout & Layers
+   ========================================================================== */
+
+body {
+  background: var(--sky-gradient);
+  color: var(--ui-text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background var(--theme-transition-duration) var(--theme-ease);
+}
+
+/* ==========================================================================
+   ENVIRONMENT LAYERS (Background to Foreground)
+   ========================================================================== */
+
+.environment-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Atmospheric Noise Texture (for subtle cinematic warmth) */
+.noise-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: radial-gradient(rgba(255,255,255,0.8) 1px, transparent 0);
+  background-size: 4px 4px;
+  z-index: 20;
+}
+
+/* Ambient Horizon Glow */
+.horizon-glow-layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 70vh;
+  background: var(--horizon-glow);
+  transition: background var(--theme-transition-duration) var(--theme-ease);
+  animation: ambientPulse 8s ease-in-out infinite;
+  z-index: 2;
+}
+
+/* Stars Field (Night & Twilight) */
+.stars-layer {
+  position: absolute;
+  inset: 0;
+  opacity: var(--stars-opacity);
+  transition: opacity var(--theme-transition-duration) var(--theme-ease);
+  z-index: 3;
+}
+
+.star {
+  position: absolute;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #ffffff;
+}
+
+.star.twinkle {
+  animation: starTwinkle var(--twinkle-duration, 3s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+.shooting-star {
+  position: absolute;
+  top: 15%;
+  right: 25%;
+  width: 120px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.9), transparent);
+  border-radius: 50%;
+  opacity: 0;
+  z-index: 4;
+}
+
+body[data-theme="night"] .shooting-star {
+  animation: shootingStar 9s cubic-bezier(0.1, 0.5, 0.1, 1) infinite;
+  animation-delay: 4s;
+}
+
+/* Celestial Bodies (Sun & Moon) */
+.celestial-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+/* Dynamic Sun */
+.sun-element {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--celestial-sun-color, #ffeb88);
+  box-shadow: var(--celestial-sun-glow, 0 0 50px #ffbb33);
+  opacity: var(--celestial-sun-opacity);
+  /* JavaScript coordinates update these variables */
+  left: var(--sun-x, 50%);
+  top: var(--sun-y, 40%);
+  transform: translate(-50%, -50%);
+  transition: 
+    left 1.2s cubic-bezier(0.25, 1, 0.5, 1),
+    top 1.2s cubic-bezier(0.25, 1, 0.5, 1),
+    opacity var(--theme-transition-duration) var(--theme-ease),
+    background var(--theme-transition-duration) var(--theme-ease),
+    box-shadow var(--theme-transition-duration) var(--theme-ease);
+  animation: celestialGlow 6s ease-in-out infinite;
+}
+
+.sun-flare {
+  position: absolute;
+  inset: -30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(255,200,100,0.15) 50%, transparent 75%);
+  pointer-events: none;
+}
+
+/* Dynamic Moon */
+.moon-element {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--celestial-moon-color, #f0f6fc);
+  box-shadow: var(--celestial-moon-glow, 0 0 40px rgba(180, 210, 255, 0.6));
+  opacity: var(--celestial-moon-opacity);
+  left: var(--moon-x, 75%);
+  top: var(--moon-y, 25%);
+  transform: translate(-50%, -50%);
+  transition: 
+    left 1.2s cubic-bezier(0.25, 1, 0.5, 1),
+    top 1.2s cubic-bezier(0.25, 1, 0.5, 1),
+    opacity var(--theme-transition-duration) var(--theme-ease),
+    box-shadow var(--theme-transition-duration) var(--theme-ease);
+}
+
+/* Moon Crater Details */
+.moon-element::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(180, 195, 220, 0.28);
+  box-shadow: 
+    18px 10px 0 2px rgba(180, 195, 220, 0.22),
+    8px 24px 0 -1px rgba(180, 195, 220, 0.25);
+}
+
+/* Cloud Layers */
+.clouds-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+}
+
+.cloud-cluster {
+  position: absolute;
+  fill: var(--cloud-color-1);
+  transition: fill var(--theme-transition-duration) var(--theme-ease);
+  will-change: transform;
+}
+
+.cloud-cluster.tier-1 {
+  top: 12%;
+  width: 320px;
+  animation: driftSlow 110s linear infinite;
+}
+
+.cloud-cluster.tier-2 {
+  top: 24%;
+  width: 260px;
+  fill: var(--cloud-color-2);
+  animation: driftMedium 85s linear infinite;
+  animation-delay: -35s;
+}
+
+.cloud-cluster.tier-3 {
+  top: 36%;
+  width: 210px;
+  fill: var(--cloud-color-3);
+  animation: driftFast 65s linear infinite;
+  animation-delay: -15s;
+}
+
+/* Birds Silhouettes Layer */
+.birds-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  opacity: var(--birds-opacity);
+  transition: opacity var(--theme-transition-duration) var(--theme-ease);
+}
+
+.bird-track {
+  position: absolute;
+  will-change: transform;
+}
+
+.bird-track.flock-1 {
+  animation: birdFlight1 28s cubic-bezier(0.2, 0.6, 0.8, 0.4) infinite;
+  animation-delay: 2s;
+}
+
+.bird-track.flock-2 {
+  animation: birdFlight2 32s cubic-bezier(0.2, 0.6, 0.8, 0.4) infinite;
+  animation-delay: 14s;
+}
+
+.bird-track.flock-3 {
+  animation: birdFlight3 36s cubic-bezier(0.2, 0.6, 0.8, 0.4) infinite;
+  animation-delay: 22s;
+}
+
+.bird-svg {
+  width: 24px;
+  height: 14px;
+  fill: rgba(30, 20, 35, 0.65);
+  animation: wingFlap 0.7s ease-in-out infinite;
+}
+
+body[data-theme="night"] .bird-svg {
+  opacity: 0;
+}
+
+/* Morning Mist / Fog Layer */
+.mist-layer {
+  position: absolute;
+  bottom: 0;
+  left: -20%;
+  width: 140%;
+  height: 28vh;
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.12) 60%, rgba(255, 255, 255, 0.22) 100%);
+  backdrop-filter: blur(2px);
+  opacity: var(--mist-opacity);
+  transition: opacity var(--theme-transition-duration) var(--theme-ease);
+  animation: mistFloat 14s ease-in-out infinite;
+  z-index: 8;
+}
+
+/* Landscape Silhouettes at the bottom */
+.landscape-layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 24vh;
+  z-index: 9;
+  display: flex;
+  align-items: flex-end;
+}
+
+.landscape-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mountain-far {
+  fill: var(--landscape-far-fill);
+  transition: fill var(--theme-transition-duration) var(--theme-ease);
+}
+
+.mountain-mid {
+  fill: var(--landscape-mid-fill);
+  transition: fill var(--theme-transition-duration) var(--theme-ease);
+}
+
+.mountain-near {
+  fill: var(--landscape-near-fill);
+  transition: fill var(--theme-transition-duration) var(--theme-ease);
+}
+
+/* ==========================================================================
+   UI CONTAINER & NAVIGATION CONTROLS
+   ========================================================================== */
+
+.app-container {
+  position: relative;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(1.2rem, 3vw, 2.5rem);
+  pointer-events: auto;
+}
+
+/* Top Header Bar */
+.top-bar {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Brand / Mode Indicator */
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-surface-border);
+  border-radius: 9999px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ui-text);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.brand-pill:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--clock-accent);
+  box-shadow: 0 0 10px var(--clock-accent);
+  animation: ambientPulse 2.5s infinite;
+}
+
+.period-name {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* Controls Wrapper */
+.controls-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Glass Buttons and Toggles */
+.glass-btn, .glass-segmented {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-surface-border);
+  border-radius: 9999px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ui-text);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: all 0.25s ease;
+}
+
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  gap: 0.4rem;
+}
+
+.glass-btn:hover, .glass-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.glass-btn:active {
+  transform: translateY(0);
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+
+
+
+
+/* ==========================================================================
+   CENTER CLOCK DISPLAY (HERO)
+   ========================================================================== */
+
+.clock-main-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin: auto;
+  max-width: 95vw;
+}
+
+/* Contextual Greeting Tag */
+.greeting-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 1rem;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+  font-size: clamp(0.85rem, 1.6vw, 1.1rem);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: clamp(0.75rem, 2vh, 1.5rem);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transition: all var(--theme-transition-duration) var(--theme-ease);
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.greeting-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Digital Time Numerals */
+.time-display {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 14vw, 9.5rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--clock-color);
+  text-shadow: var(--clock-shadow);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums lining-nums;
+  transition: color var(--theme-transition-duration) var(--theme-ease),
+              text-shadow var(--theme-transition-duration) var(--theme-ease);
+}
+
+.time-digit {
+  display: inline-block;
+  min-width: 0.6em;
+  text-align: center;
+}
+
+.time-colon {
+  display: inline-block;
+  opacity: 0.85;
+  margin: 0 0.04em;
+  animation: colonPulse 2s ease-in-out infinite;
+}
+
+.seconds-wrapper {
+  display: inline-flex;
+  align-items: baseline;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.seconds-wrapper.hidden {
+  display: none;
+}
+
+.time-ampm {
+  font-size: clamp(1rem, 3.2vw, 2.2rem);
+  font-weight: 600;
+  margin-left: clamp(0.4rem, 1.2vw, 1rem);
+  opacity: 0.85;
+  color: var(--clock-accent);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-family: var(--font-main);
+  text-shadow: none;
+}
+
+/* Date and Locale Info */
+.date-display {
+  margin-top: clamp(0.75rem, 2vh, 1.5rem);
+  font-size: clamp(1rem, 2.4vw, 1.75rem);
+  font-weight: 400;
+  color: var(--ui-text-muted);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  transition: color var(--theme-transition-duration) var(--theme-ease);
+}
+
+.date-display strong {
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+/* ==========================================================================
+   BOTTOM BAR & FOOTER
+   ========================================================================== */
+
+.bottom-bar {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--ui-text-muted);
+  gap: 1rem;
+}
+
+.timezone-info {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-surface-border);
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  backdrop-filter: blur(8px);
+}
+
+.portfolio-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+
+.portfolio-badge:hover {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   SETTINGS MODAL / DRAWER (PREVIEW TIME & PREFERENCES)
+   ========================================================================== */
+
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 5, 15, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.settings-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.settings-panel {
+  background: rgba(20, 28, 48, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  width: 100%;
+  max-width: 460px;
+  padding: 1.75rem;
+  color: #ffffff;
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.settings-backdrop.open .settings-panel {
+  transform: translateY(0) scale(1);
+}
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.settings-header h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.settings-section {
+  margin-bottom: 1.5rem;
+}
+
+.section-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 0.75rem;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.preview-btn {
+  padding: 0.6rem 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  transition: all 0.2s ease;
+}
+
+.preview-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-2px);
+}
+
+.preview-btn.active {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: var(--clock-accent);
+  box-shadow: 0 0 15px rgba(255, 215, 150, 0.3);
+}
+
+.preview-icon {
+  font-size: 1.1rem;
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.settings-row:last-child {
+  border-bottom: none;
+}
+
+.row-info h4 {
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+}
+
+.row-info p {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Custom Checkbox Toggle Switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 26px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: rgba(255, 255, 255, 0.2);
+  transition: 0.3s;
+  border-radius: 34px;
+}
+
+.slider::before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: 0.3s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #58a6ff;
+}
+
+input:checked + .slider::before {
+  transform: translateX(20px);
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (Mobile, Tablet, Desktop)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .app-container {
+    padding: 1rem 0.85rem;
+  }
+
+  .top-bar {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .brand-pill {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .controls-group {
+    gap: 0.4rem;
+  }
+
+  .segment-item {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .date-display {
+    font-size: clamp(0.9rem, 4vw, 1.25rem);
+    padding: 0 0.5rem;
+  }
+
+  .bottom-bar {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .preview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Cloud & bird density optimization for mobile screens */
+  .cloud-cluster.tier-3 {
+    display: none;
+  }
+  .bird-track.flock-3 {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .time-display {
+    font-size: 2.8rem;
+  }
+  .greeting-badge {
+    font-size: 0.75rem;
+  }
+  .controls-group {
+    /* Secondary control adjustments if needed */
+  }
+}
